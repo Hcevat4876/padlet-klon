@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title><%= board.title %></title>
+    <style>
+        body { font-family: sans-serif; background: #f4f6f9; padding: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; margin-top: 20px; }
+        .card { background: #fffde7; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); position: relative; }
+        .del-btn { background: red; color: white; border: none; padding: 3px 8px; border-radius: 4px; cursor: pointer; position: absolute; top: 10px; right: 10px; }
+        .comments { margin-top: 10px; background: rgba(0,0,0,0.03); padding: 5px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>📌 <%= board.title %> <%= isAdmin ? '(Yonetici Ekranı)' : '' %></h1>
+    
+    <form action="/board/<%= board.id %>/post" method="POST" style="background:white; padding:15px; border-radius:8px; max-width:400px;">
+        <textarea name="content" placeholder="Mesaj yazın..." required style="width:100%; height:60px;"></textarea><br>
+        <button type="submit" style="margin-top:5px; background:#007bff; color:white; border:none; padding:8px 15px; border-radius:4px; cursor:pointer;">Gönder</button>
+    </form>
+
+    <div class="grid">
+        <% posts.forEach(post => { %>
+            <div class="card">
+                <% if (isAdmin) { %>
+                    <form action="/board/<%= board.id %>/admin/<%= adminToken %>/delete/<%= post.id %>" method="POST">
+                        <button type="submit" class="del-btn">Sil</button>
+                    </form>
+                <% } %>
+                <p style="margin-top:20px;"><%= post.content %></p>
+                
+                <div class="comments">
+                    <% post.comments.forEach(c => { %>
+                        <div style="font-size:0.85em; border-bottom:1px solid #ddd; padding:3px 0;">💬 <%= c.content %></div>
+                    <% }) %>
+                    <form action="/post/<%= post.id %>/comment" method="POST" style="margin-top:5px; display:flex;">
+                        <input type="text" name="content" placeholder="Yorum..." required style="flex:1; font-size:0.8em;"/>
+                        <button type="submit" style="font-size:0.8em;">Yorumla</button>
+                    </form>
+                </div>
+            </div>
+        <% }) %>
+    </div>
+</body>
+</html>
